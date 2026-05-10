@@ -14,11 +14,9 @@ type Pipeline = (
 ) => Promise<{ data: Float32Array; dims: number[] }>;
 
 export class Embedder {
-  private modelName: string;
   private pipelinePromise: Promise<Pipeline>;
 
   constructor(modelName: string) {
-    this.modelName = modelName;
     this.pipelinePromise = pipeline("feature-extraction", modelName) as unknown as Promise<Pipeline>;
   }
 
@@ -28,7 +26,7 @@ export class Embedder {
 
   async embed(text: string): Promise<Float32Array> {
     const [v] = await this.embedBatch([text]);
-    return v;
+    return v!;
   }
 
   async embedBatch(texts: string[]): Promise<Float32Array[]> {

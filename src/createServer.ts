@@ -9,11 +9,21 @@ import { PathFilter } from "./pathfilter.js";
 import { SearchService } from "./search.js";
 import { resolve } from "path";
 
+export interface ExtraTool {
+  descriptor: {
+    name: string;
+    description: string;
+    inputSchema: unknown;
+  };
+  handler: (args: any) => Promise<{ content: { type: "text"; text: string }[]; isError?: boolean }>;
+}
+
 export interface CreateServerOptions {
   name?: string;
   version?: string;
   pathFilter?: PathFilter;
   frontmatterHandler?: FrontmatterHandler;
+  extraTools?: ExtraTool[];
 }
 
 export function createServer(vaultPath: string, options: CreateServerOptions = {}): Server {
@@ -22,6 +32,7 @@ export function createServer(vaultPath: string, options: CreateServerOptions = {
     version = "0.0.0",
     pathFilter = new PathFilter(),
     frontmatterHandler = new FrontmatterHandler(),
+    extraTools = [],
   } = options;
 
   const resolvedVaultPath = resolve(vaultPath);
@@ -227,7 +238,8 @@ export function createServer(vaultPath: string, options: CreateServerOptions = {
               prettyPrint: { type: "boolean", description: "Format JSON response with indentation (default: false)", default: false }
             }
           }
-        }
+        },
+        ...extraTools.map(t => t.descriptor)
       ]
     };
   });
@@ -237,6 +249,10 @@ export function createServer(vaultPath: string, options: CreateServerOptions = {
     const trimmedArgs = trimPaths(args);
 
     try {
+      // Extra (semantic / plugin) tools are dispatched first.
+      const extra = extraTools.find(t => t.descriptor.name === toolName);
+      if (extra) return await extra.handler(args);
+
       switch (toolName) {
         case "read_note": {
           const note = await fileSystem.readNote(trimmedArgs.path);

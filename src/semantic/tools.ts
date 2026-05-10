@@ -44,17 +44,17 @@ export async function findSimilarNotes(
   if (chunks.length === 0) return [];
 
   const vecs = await embedder.embedBatch(chunks.map((c) => c.content));
-  const dim = vecs[0].length;
+  const dim = vecs[0]!.length;
   const mean = new Float32Array(dim);
   for (const v of vecs) {
-    for (let i = 0; i < dim; i++) mean[i] += v[i];
+    for (let i = 0; i < dim; i++) mean[i]! += v[i]!;
   }
-  for (let i = 0; i < dim; i++) mean[i] /= vecs.length;
+  for (let i = 0; i < dim; i++) mean[i]! /= vecs.length;
   // Re-normalize.
   let norm = 0;
-  for (let i = 0; i < dim; i++) norm += mean[i] * mean[i];
+  for (let i = 0; i < dim; i++) norm += mean[i]! * mean[i]!;
   norm = Math.sqrt(norm) || 1;
-  for (let i = 0; i < dim; i++) mean[i] /= norm;
+  for (let i = 0; i < dim; i++) mean[i]! /= norm;
 
   const raw2 = await store.search(mean, k * 10);
 
@@ -108,7 +108,7 @@ function buildObsidianUri(vaultPath: string, notePath: string): string {
 
 function deriveTitle(relPath: string, raw: string): string {
   const m = raw.match(/^#\s+(.+?)\s*$/m);
-  if (m) return m[1];
+  if (m && m[1]) return m[1];
   return (relPath.split("/").pop() ?? relPath).replace(/\.md$/, "");
 }
 

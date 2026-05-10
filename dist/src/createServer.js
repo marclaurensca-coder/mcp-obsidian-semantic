@@ -6,7 +6,7 @@ import { PathFilter } from "./pathfilter.js";
 import { SearchService } from "./search.js";
 import { resolve } from "path";
 export function createServer(vaultPath, options = {}) {
-    const { name = "mcpvault", version = "0.0.0", pathFilter = new PathFilter(), frontmatterHandler = new FrontmatterHandler(), } = options;
+    const { name = "mcpvault", version = "0.0.0", pathFilter = new PathFilter(), frontmatterHandler = new FrontmatterHandler(), extraTools = [], } = options;
     const resolvedVaultPath = resolve(vaultPath);
     const fileSystem = new FileSystemService(resolvedVaultPath, pathFilter, frontmatterHandler);
     const searchService = new SearchService(resolvedVaultPath, pathFilter);
@@ -208,7 +208,8 @@ export function createServer(vaultPath, options = {}) {
                             prettyPrint: { type: "boolean", description: "Format JSON response with indentation (default: false)", default: false }
                         }
                     }
-                }
+                },
+                ...extraTools.map(t => t.descriptor)
             ]
         };
     });
@@ -216,6 +217,10 @@ export function createServer(vaultPath, options = {}) {
         const { name: toolName, arguments: args } = request.params;
         const trimmedArgs = trimPaths(args);
         try {
+            // Extra (semantic / plugin) tools are dispatched first.
+            const extra = extraTools.find(t => t.descriptor.name === toolName);
+            if (extra)
+                return await extra.handler(args);
             switch (toolName) {
                 case "read_note": {
                     const note = await fileSystem.readNote(trimmedArgs.path);

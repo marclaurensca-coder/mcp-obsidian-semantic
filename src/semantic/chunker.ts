@@ -36,7 +36,7 @@ function splitOnH2(content: string): Section[] {
     const m = line.match(/^##\s+(.+?)\s*$/);
     if (m) {
       if (current) sections.push(current);
-      current = { title: m[1], body: "" };
+      current = { title: m[1]!, body: "" };
     } else if (current) {
       current.body += (current.body ? "\n" : "") + line;
     }

@@ -2,6 +2,7 @@
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createServer } from "./src/createServer.js";
+import { bootSemantic, getSemanticTools } from "./src/semantic/index.js";
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join, resolve } from "path";
@@ -55,6 +56,12 @@ Examples:
 const vaultPathArg = cliArgs.join(' ').trim();
 const vaultPath = resolve(vaultPathArg || process.cwd());
 
-const server = createServer(vaultPath, { version: VERSION });
+// Boot the semantic subsystem (embedder + vector store + watcher) before creating
+// the MCP server, so we can register the semantic tools alongside the upstream ones.
+const semantic = await bootSemantic(vaultPath);
+const server = createServer(vaultPath, {
+  version: VERSION,
+  extraTools: getSemanticTools(semantic),
+});
 const transport = new StdioServerTransport();
 await server.connect(transport);

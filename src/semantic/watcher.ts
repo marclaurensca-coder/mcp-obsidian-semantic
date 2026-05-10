@@ -146,7 +146,7 @@ export class VaultWatcher {
     if (toEmbed.length > 0) {
       const vectors = await this.embedder.embedBatch(toEmbed.map((c) => c.content));
       for (let i = 0; i < toEmbed.length; i++) {
-        const c = toEmbed[i];
+        const c = toEmbed[i]!;
         const id = chunkId(rel, c.chunkIndex);
         const meta: ChunkMetadata = {
           notePath: c.notePath,
@@ -154,7 +154,7 @@ export class VaultWatcher {
           chunkIndex: c.chunkIndex,
           contentHash: c.contentHash,
         };
-        await this.store.add(id, vectors[i], meta);
+        await this.store.add(id, vectors[i]!, meta);
         this.chunkIdToHash.set(id, c.contentHash);
       }
     }
@@ -177,7 +177,7 @@ export class VaultWatcher {
 // Best-effort note title: first H1 of the file if present, otherwise the basename.
 function deriveTitle(relPath: string, raw: string): string {
   const m = raw.match(/^#\s+(.+?)\s*$/m);
-  if (m) return m[1];
+  if (m && m[1]) return m[1];
   const base = relPath.split("/").pop() ?? relPath;
   return base.replace(/\.md$/, "");
 }

@@ -1,0 +1,1 @@
+{"version":3,"file":"embedder.d.ts","sourceRoot":"","sources":["../../../src/semantic/embedder.ts"],"names":[],"mappings":"AAeA,qBAAa,QAAQ;IACnB,OAAO,CAAC,eAAe,CAAoB;gBAE/B,SAAS,EAAE,MAAM;IAIvB,KAAK,IAAI,OAAO,CAAC,IAAI,CAAC;IAItB,KAAK,CAAC,IAAI,EAAE,MAAM,GAAG,OAAO,CAAC,YAAY,CAAC;IAK1C,UAAU,CAAC,KAAK,EAAE,MAAM,EAAE,GAAG,OAAO,CAAC,YAAY,EAAE,CAAC;CAW3D"}
