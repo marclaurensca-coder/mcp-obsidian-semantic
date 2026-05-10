@@ -3,10 +3,10 @@
 //   - findSimilarNotes: top-K notes most similar to a given note (averaged chunk vectors)
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Embedder } from "./embedder";
-import type { VectorStore } from "./vectorstore";
-import type { ChunkMetadata, SearchResult } from "./types";
-import { chunkNote } from "./chunker";
+import type { Embedder } from "./embedder.js";
+import type { VectorStore } from "./vectorstore.js";
+import type { ChunkMetadata, SearchResult } from "./types.js";
+import { chunkNote } from "./chunker.js";
 
 const EXCERPT_LEN = 300;
 

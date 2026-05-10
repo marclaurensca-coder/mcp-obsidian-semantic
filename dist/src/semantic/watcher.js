@@ -5,8 +5,8 @@
 import chokidar, {} from "chokidar";
 import { readFileSync, readdirSync } from "node:fs";
 import { relative, join, sep } from "node:path";
-import { chunkNote } from "./chunker";
-import { chunkId } from "./types";
+import { chunkNote } from "./chunker.js";
+import { chunkId } from "./types.js";
 const IGNORED_DIRS = new Set([
     ".mcp-obsidian-index",
     ".obsidian",

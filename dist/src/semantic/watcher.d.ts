@@ -1,5 +1,5 @@
-import type { Embedder } from "./embedder";
-import type { VectorStore } from "./vectorstore";
+import type { Embedder } from "./embedder.js";
+import type { VectorStore } from "./vectorstore.js";
 export declare class VaultWatcher {
     private vaultPath;
     private embedder;

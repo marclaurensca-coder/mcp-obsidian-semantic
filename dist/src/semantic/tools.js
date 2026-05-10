@@ -3,7 +3,7 @@
 //   - findSimilarNotes: top-K notes most similar to a given note (averaged chunk vectors)
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { chunkNote } from "./chunker";
+import { chunkNote } from "./chunker.js";
 const EXCERPT_LEN = 300;
 export async function semanticSearch(embedder, store, vaultPath, query, k, folderFilter) {
     const qv = await embedder.embed(query);

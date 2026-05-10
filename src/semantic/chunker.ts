@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import matter from "gray-matter";
-import type { Chunk } from "./types";
+import type { Chunk } from "./types.js";
 
 // Splits a note into chunks bounded by h2 (`## `) headings.
 // Falls back to a single whole-note chunk when no h2 is present.

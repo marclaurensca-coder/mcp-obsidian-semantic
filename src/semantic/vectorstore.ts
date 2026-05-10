@@ -1,5 +1,5 @@
 import { LocalIndex } from "vectra";
-import type { ChunkMetadata } from "./types";
+import type { ChunkMetadata } from "./types.js";
 
 export type StoreResult = {
   id: string;

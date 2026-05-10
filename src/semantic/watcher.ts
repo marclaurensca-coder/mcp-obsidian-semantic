@@ -5,10 +5,10 @@
 import chokidar, { type FSWatcher } from "chokidar";
 import { readFileSync, readdirSync } from "node:fs";
 import { relative, join, sep } from "node:path";
-import { chunkNote } from "./chunker";
-import type { Embedder } from "./embedder";
-import type { VectorStore } from "./vectorstore";
-import { chunkId, type Chunk, type ChunkMetadata } from "./types";
+import { chunkNote } from "./chunker.js";
+import type { Embedder } from "./embedder.js";
+import type { VectorStore } from "./vectorstore.js";
+import { chunkId, type Chunk, type ChunkMetadata } from "./types.js";
 
 const IGNORED_DIRS = new Set([
   ".mcp-obsidian-index",
