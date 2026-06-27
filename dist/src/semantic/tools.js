@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { chunkNote } from "./chunker.js";
 const EXCERPT_LEN = 300;
 export async function semanticSearch(embedder, store, vaultPath, query, k, folderFilter) {
-    const qv = await embedder.embed(query);
-    const fetchK = folderFilter ? k * 5 : k;
+    const qv = await embedder.embed(`query: ${query}`);
+    const fetchK = folderFilter ? k * 20 : k;
     const raw = await store.search(qv, fetchK);
     const filtered = folderFilter
         ? raw.filter((r) => r.metadata.notePath.startsWith(stripLeadingSlash(folderFilter)))
@@ -22,7 +22,7 @@ export async function findSimilarNotes(embedder, store, vaultPath, notePath, k) 
     const chunks = chunkNote(notePath, title, raw);
     if (chunks.length === 0)
         return [];
-    const vecs = await embedder.embedBatch(chunks.map((c) => c.content));
+    const vecs = await embedder.embedBatch(chunks.map((c) => `passage: ${c.content}`));
     const dim = vecs[0].length;
     const mean = new Float32Array(dim);
     for (const v of vecs) {

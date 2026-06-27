@@ -18,8 +18,8 @@ export async function semanticSearch(
   k: number,
   folderFilter?: string
 ): Promise<SearchResult[]> {
-  const qv = await embedder.embed(query);
-  const fetchK = folderFilter ? k * 5 : k;
+  const qv = await embedder.embed(`query: ${query}`);
+  const fetchK = folderFilter ? k * 20 : k;
   const raw = await store.search(qv, fetchK);
 
   const filtered = folderFilter
@@ -43,7 +43,7 @@ export async function findSimilarNotes(
   const chunks = chunkNote(notePath, title, raw);
   if (chunks.length === 0) return [];
 
-  const vecs = await embedder.embedBatch(chunks.map((c) => c.content));
+  const vecs = await embedder.embedBatch(chunks.map((c) => `passage: ${c.content}`));
   const dim = vecs[0]!.length;
   const mean = new Float32Array(dim);
   for (const v of vecs) {

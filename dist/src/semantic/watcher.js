@@ -12,6 +12,7 @@ const IGNORED_DIRS = new Set([
     ".obsidian",
     ".git",
     "node_modules",
+    ...(process.env.EXCLUDE_DIRS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
 ]);
 export class VaultWatcher {
     vaultPath;
@@ -145,7 +146,7 @@ export class VaultWatcher {
         }
         // Embed and add changed chunks.
         if (toEmbed.length > 0) {
-            const vectors = await this.embedder.embedBatch(toEmbed.map((c) => c.content));
+            const vectors = await this.embedder.embedBatch(toEmbed.map((c) => `passage: ${c.content}`));
             for (let i = 0; i < toEmbed.length; i++) {
                 const c = toEmbed[i];
                 const id = chunkId(rel, c.chunkIndex);
