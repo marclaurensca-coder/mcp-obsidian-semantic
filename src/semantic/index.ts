@@ -30,6 +30,11 @@ export async function bootSemantic(vaultPath: string): Promise<SemanticHandle> {
     indexDir: join(vaultPath, indexDirName),
   };
 
+  const t0 = Date.now();
+  const log = (m: string): void => {
+    process.stderr.write(`[boot ${((Date.now() - t0) / 1000).toFixed(1)}s] ${m}\n`);
+  };
+
   const embedder = new Embedder(effectiveConfig.embeddingModel);
   await embedder.ready();
 
@@ -37,7 +42,15 @@ export async function bootSemantic(vaultPath: string): Promise<SemanticHandle> {
   await store.load();
 
   const watcher = new VaultWatcher(effectiveConfig.vaultPath, embedder, store, effectiveConfig.watcherDebounceMs);
-  await watcher.start();
+
+  // Ne pas bloquer le handshake MCP sur la synchro initiale du watcher : sur de gros vaults,
+  // le scan + re-embedding peut dépasser le timeout MCP. On démarre en fire-and-forget,
+  // le serveur reste fonctionnel immédiatement sur l'index persisté chargé ci-dessus.
+  log("ready (semantic_search available); watcher.start() running in background");
+  watcher
+    .start()
+    .then(() => log("watcher fully synchronized"))
+    .catch((e: unknown) => process.stderr.write(`[boot] watcher error: ${String(e)}\n`));
 
   return { config: effectiveConfig, embedder, store, watcher };
 }
